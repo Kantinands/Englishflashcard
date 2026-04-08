@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมเดาคำศัพท์</title>
+  <style>
+    :root {
+      --bg: #f7f8fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --border: #e5e7eb;
+      --shadow: 0 10px 30px rgba(0,0,0,0.08);
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #eef2ff, #f8fafc);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .nav {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .nav button {
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: white;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: 0.2s ease;
+    }
+
+    .nav button.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      background: white;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: 0.2s ease;
+    }
+
+    .btn.primary { background: var(--primary); color: white; }
+    .btn.primary:hover { background: var(--primary-hover); }
+    .btn.secondary { background: #eef2ff; color: var(--primary); }
+    .btn.danger { background: #fee2e2; color: var(--danger); }
+    .btn.success { background: #dcfce7; color: var(--success); }
+
+    .list {
+      max-height: 500px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .word-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fafafa;
+    }
+
+    .word-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+    }
+
+    .word-top strong {
+      font-size: 1.08rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .small-btn {
+      border: none;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .small-btn.edit { background: #e0e7ff; color: #3730a3; }
+    .small-btn.delete { background: #fee2e2; color: var(--danger); }
+
+    .flashcard-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .flashcard {
+      min-height: 280px;
+      border-radius: 22px;
+      background: white;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flashcard .tag {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .flashcard .main-text {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .flashcard .sub-text {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .flashcard-controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .score-box {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      font-weight: 700;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.6);
+    }
+
+    .hint {
+      color: var(--warning);
+      font-weight: 700;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flashcard .main-text {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>เกมเดาคำศัพท์</h1>
+      <p>หน้าแรกใช้เพิ่มคำศัพท์และคำแปล / อีกหน้าใช้ทบทวนแบบแฟลชการ์ด</p>
+    </div>
+
+    <div class="nav">
+      <button class="active" onclick="showPage('managePage', this)">หน้าจัดการคำศัพท์</button>
+      <button onclick="showPage('flashcardPage', this); resetFlashcard();">หน้า Flashcard</button>
+    </div>
+
+    <section id="managePage" class="page active">
+      <div class="grid">
+        <div class="card">
+          <h2>เพิ่มคำศัพท์</h2>
+          <label for="wordInput">คำศัพท์</label>
+          <input id="wordInput" type="text" placeholder="เช่น resilience" />
+
+          <label for="meaningInput">คำแปล</label>
+          <input id="meaningInput" type="text" placeholder="เช่น ความยืดหยุ่น / การฟื้นตัว" />
+
+          <label for="exampleInput">ตัวอย่างประโยค (ถ้ามี)</label>
+          <textarea id="exampleInput" placeholder="เช่น A resilient health system can adapt to shocks."></textarea>
+
+          <div class="btn-row">
+            <button class="btn primary" onclick="saveWord()">บันทึกคำศัพท์</button>
+            <button class="btn secondary" onclick="clearForm()">ล้างฟอร์ม</button>
+          </div>
+          <p class="footer-note">ข้อมูลจะถูกเก็บไว้ในเครื่องด้วย localStorage</p>
+        </div>
+
+        <div class="card">
+          <h2>นำเข้าหลายคำพร้อมกัน</h2>
+          <p class="muted">ใส่ทีละบรรทัดในรูปแบบ <strong>คำศัพท์ | คำแปล | ตัวอย่าง</strong></p>
+          <textarea id="bulkInput" placeholder="apple | แอปเปิล | I eat an apple every day.&#10;resilience | ความยืดหยุ่น | Resilience matters in crises."></textarea>
+          <div class="btn-row">
+            <button class="btn success" onclick="bulkImport()">นำเข้า</button>
+            <button class="btn danger" onclick="clearAllWords()">ลบทั้งหมด</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h2>รายการคำศัพท์</h2>
+        <div id="wordList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="flashcardPage" class="page">
+      <div class="flashcard-wrap">
+        <div class="score-box">
+          <div class="pill">จำนวนทั้งหมด: <span id="totalCount">0</span></div>
+          <div class="pill">คำที่ดูไปแล้ว: <span id="seenCount">0</span></div>
+          <div class="pill">โหมด: <span id="modeLabel">เดาคำแปล</span></div>
+        </div>
+
+        <div class="flashcard" onclick="flipCard()">
+          <div class="tag" id="cardTag">คลิกเพื่อเริ่ม</div>
+          <div class="main-text" id="cardMain">ยังไม่มีคำศัพท์</div>
+          <div class="sub-text" id="cardSub">ไปที่หน้าจัดการคำศัพท์แล้วเพิ่มคำก่อน</div>
+        </div>
+
+        <div class="hint">คลิกการ์ดเพื่อพลิกคำตอบ</div>
+
+        <div class="flashcard-controls">
+          <button class="btn secondary" onclick="toggleMode()">สลับโหมด</button>
+          <button class="btn primary" onclick="shuffleDeck()">สุ่มลำดับใหม่</button>
+          <button class="btn secondary" onclick="prevCard()">ก่อนหน้า</button>
+          <button class="btn primary" onclick="nextCard()">ถัดไป</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let words = JSON.parse(localStorage.getItem('vocabWords') || '[]');
+    let editId = null;
+    let currentIndex = 0;
+    let showAnswer = false;
+    let mode = 'word-to-meaning';
+    let seenCards = new Set();
+
+    function uid() {
+      return Date.now().toString() + Math.random().toString(16).slice(2);
+    }
+
+    function saveToStorage() {
+      localStorage.setItem('vocabWords', JSON.stringify(words));
+    }
+
+    function showPage(pageId, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      if (pageId === 'flashcardPage') {
+        renderFlashcard();
+      }
+    }
+
+    function clearForm() {
+      document.getElementById('wordInput').value = '';
+      document.getElementById('meaningInput').value = '';
+      document.getElementById('exampleInput').value = '';
+      editId = null;
+    }
+
+    function saveWord() {
+      const word = document.getElementById('wordInput').value.trim();
+      const meaning = document.getElementById('meaningInput').value.trim();
+      const example = document.getElementById('exampleInput').value.trim();
+
+      if (!word || !meaning) {
+        alert('กรุณากรอกทั้งคำศัพท์และคำแปล');
+        return;
+      }
+
+      if (editId) {
+        words = words.map(item => item.id === editId ? { ...item, word, meaning, example } : item);
+      } else {
+        words.push({ id: uid(), word, meaning, example });
+      }
+
+      saveToStorage();
+      renderWordList();
+      clearForm();
+      resetFlashcard();
+    }
+
+    function renderWordList() {
+      const list = document.getElementById('wordList');
+      if (!words.length) {
+        list.innerHTML = '<div class="empty">ยังไม่มีคำศัพท์ในระบบ</div>';
+        updateCounts();
+        return;
+      }
+
+      list.innerHTML = words.map(item => `
+        <div class="word-item">
+          <div class="word-top">
+            <div>
+              <strong>${escapeHtml(item.word)}</strong>
+              <div class="muted">แปลว่า: ${escapeHtml(item.meaning)}</div>
+              ${item.example ? `<div class="muted">ตัวอย่าง: ${escapeHtml(item.example)}</div>` : ''}
+            </div>
+            <div class="btn-row">
+              <button class="small-btn edit" onclick="editWord('${item.id}')">แก้ไข</button>
+              <button class="small-btn delete" onclick="deleteWord('${item.id}')">ลบ</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      updateCounts();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.innerText = text;
+      return div.innerHTML;
+    }
+
+    function editWord(id) {
+      const item = words.find(w => w.id === id);
+      if (!item) return;
+      document.getElementById('wordInput').value = item.word;
+      document.getElementById('meaningInput').value = item.meaning;
+      document.getElementById('exampleInput').value = item.example || '';
+      editId = id;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteWord(id) {
+      words = words.filter(w => w.id !== id);
+      saveToStorage();
+      renderWordList();
+      resetFlashcard();
+    }
+
+    function clearAllWords() {
+      if (!words.length) return;
+      const ok = confirm('ต้องการลบคำศัพท์ทั้งหมดใช่ไหม');
+      if (!ok) return;
+      words = [];
+      saveToStorage();
+      renderWordList();
+      resetFlashcard();
+      clearForm();
+    }
+
+    function bulkImport() {
+      const raw = document.getElementById('bulkInput').value.trim();
+      if (!raw) {
+        alert('กรุณาใส่ข้อมูลก่อน');
+        return;
+      }
+
+      const lines = raw.split('\n').map(line => line.trim()).filter(Boolean);
+      let added = 0;
+
+      lines.forEach(line => {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length >= 2 && parts[0] && parts[1]) {
+          words.push({
+            id: uid(),
+            word: parts[0],
+            meaning: parts[1],
+            example: parts[2] || ''
+          });
+          added++;
+        }
+      });
+
+      saveToStorage();
+      renderWordList();
+      resetFlashcard();
+      document.getElementById('bulkInput').value = '';
+      alert(`นำเข้าแล้ว ${added} คำ`);
+    }
+
+    function updateCounts() {
+      document.getElementById('totalCount').innerText = words.length;
+      document.getElementById('seenCount').innerText = seenCards.size;
+      document.getElementById('modeLabel').innerText = mode === 'word-to-meaning' ? 'เดาคำแปล' : 'เดาคำศัพท์';
+    }
+
+    function resetFlashcard() {
+      currentIndex = 0;
+      showAnswer = false;
+      seenCards = new Set();
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const tag = document.getElementById('cardTag');
+      const main = document.getElementById('cardMain');
+      const sub = document.getElementById('cardSub');
+
+      if (!words.length) {
+        tag.innerText = 'ยังไม่มีข้อมูล';
+        main.innerText = 'ยังไม่มีคำศัพท์';
+        sub.innerText = 'ไปที่หน้าจัดการคำศัพท์แล้วเพิ่มคำก่อน';
+        updateCounts();
+        return;
+      }
+
+      if (currentIndex < 0) currentIndex = words.length - 1;
+      if (currentIndex >= words.length) currentIndex = 0;
+
+      const item = words[currentIndex];
+      seenCards.add(item.id);
+
+      if (mode === 'word-to-meaning') {
+        if (!showAnswer) {
+          tag.innerText = `คำศัพท์ ${currentIndex + 1} / ${words.length}`;
+          main.innerText = item.word;
+          sub.innerText = 'ลองนึกดูว่าคำนี้แปลว่าอะไร';
+        } else {
+          tag.innerText = 'คำแปล';
+          main.innerText = item.meaning;
+          sub.innerText = item.example ? `ตัวอย่าง: ${item.example}` : 'คลิกถัดไปเพื่อไปคำต่อไป';
+        }
+      } else {
+        if (!showAnswer) {
+          tag.innerText = `คำแปล ${currentIndex + 1} / ${words.length}`;
+          main.innerText = item.meaning;
+          sub.innerText = 'ลองนึกดูว่าคำศัพท์นี้คือคำว่าอะไร';
+        } else {
+          tag.innerText = 'คำศัพท์';
+          main.innerText = item.word;
+          sub.innerText = item.example ? `ตัวอย่าง: ${item.example}` : 'คลิกถัดไปเพื่อไปคำต่อไป';
+        }
+      }
+
+      updateCounts();
+    }
+
+    function flipCard() {
+      if (!words.length) return;
+      showAnswer = !showAnswer;
+      renderFlashcard();
+    }
+
+    function nextCard() {
+      if (!words.length) return;
+      currentIndex++;
+      showAnswer = false;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      if (!words.length) return;
+      currentIndex--;
+      showAnswer = false;
+      renderFlashcard();
+    }
+
+    function toggleMode() {
+      mode = mode === 'word-to-meaning' ? 'meaning-to-word' : 'word-to-meaning';
+      showAnswer = false;
+      renderFlashcard();
+    }
+
+    function shuffleDeck() {
+      if (!words.length) return;
+      for (let i = words.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [words[i], words[j]] = [words[j], words[i]];
+      }
+      saveToStorage();
+      currentIndex = 0;
+      showAnswer = false;
+      seenCards = new Set();
+      renderWordList();
+      renderFlashcard();
+    }
+
+    renderWordList();
+    renderFlashcard();
+  </script>
+</body>
+</html>
